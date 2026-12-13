@@ -232,6 +232,11 @@ dd{font-size:1.08rem}
 .wa{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;width:60px;height:60px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.25)}
 .wa svg{width:32px;height:32px;color:#fff}
 
+.t-conteo{display:flex;gap:12px;justify-content:center;margin:6px auto 22px}
+.t-conteo div{min-width:74px;padding:12px 8px 10px;border:1px solid rgba(233,196,126,.7);border-radius:14px;background:rgba(0,0,0,.18)}
+.t-conteo b{display:block;font:600 clamp(1.9rem,7vw,2.6rem)/1 var(--serif);color:#F3DDA6;font-variant-numeric:tabular-nums}
+.t-conteo small{display:block;margin-top:6px;font:600 .72rem var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#E9C47E}
+.t-falta{font:italic 500 1.15rem var(--serif);color:#F3DDA6;margin:18px 0 10px}
 /* Temporada navideña (se muestra sola según la fecha) */
 .temporada{background:radial-gradient(ellipse at 50% 0%,#1F4A33 0%,#14281C 70%);color:#F6EBD3;padding:56px 0 64px;text-align:center}
 .temporada[hidden]{display:none}
@@ -290,6 +295,13 @@ dd{font-size:1.08rem}
   <div class="wrap">
     <span class="caps">Navidad en La Vecchia</span>
     <h2>Esta Navidad</h2>
+    <p class="t-falta" id="t-falta">Faltan para Navidad</p>
+    <div class="t-conteo" aria-live="off">
+      <div><b id="c-d">--</b><small>Días</small></div>
+      <div><b id="c-h">--</b><small>Horas</small></div>
+      <div><b id="c-m">--</b><small>Min</small></div>
+      <div><b id="c-s">--</b><small>Seg</small></div>
+    </div>
     <p>El mejor plan es estar con los que más quieres. Reserva tu mesa en La Vecchia.</p>
     <div class="t-videos">
       <figure class="t-video">
@@ -460,6 +472,21 @@ document.querySelector('.flecha.der').onclick=function(){var end=p.scrollLeft+p.
   var nav=document.getElementById('temporada-navidad'), fel=document.getElementById('temporada-feliz');
   if(hoy>='2026-12-08' && hoy<='2026-12-24'){
     nav.hidden=false;
+    /* Conteo a Navidad: 25 dic 00:00 hora de Cancún */
+    var meta=Date.parse('2026-12-25T05:00:00Z'), base=Date.now();
+    if(q){base=Date.parse(q+'T17:00:00Z');}
+    var t0=Date.now();
+    function dos(n){return (n<10?'0':'')+n;}
+    function tic(){
+      var r=Math.max(0,meta-(base+(Date.now()-t0)));
+      var d=Math.floor(r/864e5),h=Math.floor(r%864e5/36e5),m=Math.floor(r%36e5/6e4),sg=Math.floor(r%6e4/1e3);
+      document.getElementById('c-d').textContent=d;
+      document.getElementById('c-h').textContent=dos(h);
+      document.getElementById('c-m').textContent=dos(m);
+      document.getElementById('c-s').textContent=dos(sg);
+      document.getElementById('t-falta').textContent=d===0?'¡Ya casi! Faltan para Navidad':'Faltan para Navidad';
+    }
+    tic(); setInterval(tic,1000);
     var vids=nav.querySelectorAll('video');
     if('IntersectionObserver' in window){
       var io=new IntersectionObserver(function(es){es.forEach(function(e){
